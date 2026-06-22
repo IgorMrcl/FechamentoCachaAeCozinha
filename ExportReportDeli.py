@@ -28,12 +28,18 @@ def preparar_pastas(inicio, fim):
     pasta_raiz = os.path.join(PASTA_BASE, nome)
 
     if os.path.exists(pasta_raiz):
-        pasta_old = os.path.join(pasta_raiz, "old")
-        if os.path.exists(pasta_old):
-            shutil.rmtree(pasta_old)
-        os.makedirs(pasta_old)
-        for item in os.listdir(pasta_raiz):
-            if item != "old":
+        itens = [i for i in os.listdir(pasta_raiz) if i != "old"]
+        tem_arquivos = any(
+            os.path.isfile(os.path.join(pasta_raiz, i)) or
+            any(os.scandir(os.path.join(pasta_raiz, i)))
+            for i in itens if os.path.exists(os.path.join(pasta_raiz, i))
+        )
+        if tem_arquivos:
+            pasta_old = os.path.join(pasta_raiz, "old")
+            if os.path.exists(pasta_old):
+                shutil.rmtree(pasta_old)
+            os.makedirs(pasta_old)
+            for item in itens:
                 shutil.move(os.path.join(pasta_raiz, item), os.path.join(pasta_old, item))
 
     pastas = {
