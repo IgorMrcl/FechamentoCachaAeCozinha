@@ -3,6 +3,7 @@ import time
 import uuid
 import base64
 import shutil
+import zipfile
 import requests
 from datetime import datetime, timedelta, timezone
 
@@ -93,6 +94,12 @@ def salvar_resposta(conteudo, caminho):
         caminho = os.path.splitext(caminho)[0] + ".zip"
     with open(caminho, "wb") as f:
         f.write(conteudo)
+    if caminho.endswith(".zip"):
+        pasta = os.path.dirname(caminho)
+        with zipfile.ZipFile(caminho, "r") as z:
+            z.extractall(pasta)
+        os.remove(caminho)
+        caminho = pasta
     return caminho
 
 def salvar_stream(url, caminho, headers=None):
@@ -106,7 +113,7 @@ def exportar_vendas(token, inicio, fim, pasta):
         f"https://api.fu.do/sales.xls"
         f"?dateType=r&dc=0"
         f"&t1={utc_iso(inicio)}"
-        f"&t2={utc_iso(fim)}"
+        f"&t2={utc_iso(fim, fim_dia=True)}"
     )
     caminho = salvar_stream(url, os.path.join(pasta, "vendas.xls"), headers_api(token))
     print(f"✔ Vendas salvo: {caminho}")
@@ -117,7 +124,7 @@ def exportar_gorjetas(token, inicio, fim, pasta):
         f"https://api.fu.do/tips.xls"
         f"?dateType=r&dc=0"
         f"&t1={utc_iso(inicio)}"
-        f"&t2={utc_iso(fim)}"
+        f"&t2={utc_iso(fim, fim_dia=True)}"
     )
     caminho = salvar_stream(url, os.path.join(pasta, "gorjetas.xls"), headers_api(token))
     print(f"✔ Gorjetas salvo: {caminho}")
