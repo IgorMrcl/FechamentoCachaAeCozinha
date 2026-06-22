@@ -4,20 +4,37 @@ import uuid
 import base64
 import shutil
 import zipfile
+import keyring
 import requests
+from pathlib import Path
 from datetime import datetime, timedelta, timezone
+from dotenv import load_dotenv
 
-# ===================== CONFIGURAÇÕES =====================
-USUARIO = "igor@aecozinha"
-SENHA   = "igor202020!"
-PASTA_BASE        = r"C:\Users\igorm\OneDrive\Desktop\aeFC"
-CLUSTER_ID        = "4"
-PAYMENT_METHOD_ID = "1"  # 1 = Dinheiro
-# =========================================================
+load_dotenv(Path(__file__).parent / "config.env")
+
+USUARIO           = os.environ["DELI_USUARIO"]
+PASTA_BASE        = os.environ["PASTA_BASE"]
+CLUSTER_ID        = os.environ.get("CLUSTER_ID", "4")
+PAYMENT_METHOD_ID = os.environ.get("PAYMENT_METHOD_ID", "1")
+
+SENHA = keyring.get_password("deli", USUARIO)
+if not SENHA:
+    raise RuntimeError(
+        f"Senha não encontrada no keyring para '{USUARIO}'.\n"
+        "Cadastre com:\n"
+        f"  python -c \"import keyring; keyring.set_password('deli', '{USUARIO}', 'SUA_SENHA')\""
+    )
 
 BRT = timezone(timedelta(hours=-3))
 
-def calcular_semana_passada():
+def calcular_periodo():
+    data_inicio = os.environ.get("DATA_INICIO", "").strip()
+    data_fim    = os.environ.get("DATA_FIM", "").strip()
+    if data_inicio and data_fim:
+        return (
+            datetime.strptime(data_inicio, "%d/%m/%Y"),
+            datetime.strptime(data_fim,    "%d/%m/%Y"),
+        )
     hoje   = datetime.today()
     inicio = hoje - timedelta(days=hoje.weekday() + 7)
     fim    = inicio + timedelta(days=6)
@@ -191,7 +208,7 @@ def exportar_despesas(token, inicio, fim, pasta):
     raise TimeoutError("Job de despesas não concluído em 3 minutos.")
 
 def main():
-    inicio, fim = calcular_semana_passada()
+    inicio, fim = calcular_periodo()
     print(f"Período: {inicio.strftime('%d/%m/%Y')} a {fim.strftime('%d/%m/%Y')}")
 
     os.makedirs(PASTA_BASE, exist_ok=True)
