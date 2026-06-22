@@ -5,17 +5,17 @@ Script Python que baixa automaticamente os relatórios semanais de **Vendas**, *
 ## Estrutura gerada
 
 ```
-aeFC/
-└── pdv_deli_reports_20260615_20260621/
-    ├── vendas/
+C:
+└── pdv_deli_relatorios__AAAAMMDD_AAAAMMDD
+    ├── vendas
     │   └── vendas.xls
-    ├── gorjetas/
+    ├── gorjetas
     │   └── gorjetas.xls
-    └── despesas/
+    └── despesas
         └── despesas.xlsx
 ```
 
-Em caso de reprocessamento, o conteúdo anterior é movido para uma subpasta `old/` antes de uma nova exportação.
+Em caso de reprocessamento, o conteúdo anterior é movido para uma subpasta `old/` antes de uma nova exportação. Caso ocorra outro reprocessamento os arquivos da primeira execução são excluidos permanentemente.
 
 ---
 

@@ -41,7 +41,7 @@ def calcular_periodo():
     return inicio, fim
 
 def preparar_pastas(inicio, fim):
-    nome       = f"pdv_deli_reports_{inicio.strftime('%Y%m%d')}_{fim.strftime('%Y%m%d')}"
+    nome       = f"pdv_deli_relatorios_{inicio.strftime('%Y%m%d')}_{fim.strftime('%Y%m%d')}"
     pasta_raiz = os.path.join(PASTA_BASE, nome)
 
     if os.path.exists(pasta_raiz):
